@@ -1,15 +1,25 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Геометрические преобразования</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
-header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Геометрические преобразования</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0a0e1a;color:#e6ecf5}
+header{padding:26px 20px 12px;border-bottom:1px solid #232d45}h1{margin:0 0 6px;font-size:26px}.sub{color:#8b98b3;font-size:14px}
 main{max-width:940px;margin:0 auto;padding:18px}
-h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+h2{font-size:20px;margin:24px 0 10px;color:#60a5fa}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
-button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
-.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
-.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+button{font:inherit;cursor:pointer;border:1px solid #232d45;background:#141b2d;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#a78bfa;color:#a78bfa}button.on{background:#e6ecf5;color:#141b2d;border-color:#e6ecf5}
+.card{background:#141b2d;border:1px solid #232d45;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#60a5fa;margin:4px 0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
 input[type=range]{width:180px}
-canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}</style></head>
+canvas{display:block;margin:0 auto;background:#141b2d;border:1px solid #232d45;border-radius:12px}
+/* dark theme extras */
+h1{background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.card{border-radius:12px;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+button{transition:transform .12s ease,filter .12s ease}
+button:hover{transform:translateY(-1px);filter:brightness(1.15)}
+button:active{transform:translateY(0)}
+input,select{transition:border-color .12s ease,box-shadow .12s ease}
+input:focus,select:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,.25)}
+</style></head>
 <body><header><h1>Геометрические преобразования</h1><div class="sub">Поворот, отражение, сдвиг и гомотетия: фигурка меняется на глазах.</div></header>
 <main><div class="tabs" id="tabs"></div><div id="content"></div></main>
 <script>
@@ -28,25 +38,25 @@ function render(){renderTabs();var c=content;c.innerHTML='';
   var ctx=cv.getContext('2d');
   function draw(){var a=parseFloat(document.getElementById('a').value);document.getElementById('av').textContent=a+'°';
    ctx.clearRect(0,0,W,H);
-   ctx.strokeStyle='#E4E0D6';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,150,0,Math.PI*2);ctx.stroke();
-   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-150,cy);ctx.lineTo(cx+150,cy);ctx.moveTo(cx,cy-150);ctx.lineTo(cx,cy+150);ctx.stroke();
-   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   ctx.strokeStyle='#232d45';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,150,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#8b98b3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-150,cy);ctx.lineTo(cx+150,cy);ctx.moveTo(cx,cy-150);ctx.lineTo(cx,cy+150);ctx.stroke();
+   ctx.strokeStyle='#e6ecf5';ctx.lineWidth=2;fig(ctx,base,cx,cy);
    var ar=a*Math.PI/180;
    var rot=base.map(function(p){return [p[0]*Math.cos(ar)-p[1]*Math.sin(ar),p[0]*Math.sin(ar)+p[1]*Math.cos(ar)];});
-   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,rot,cx,cy);}
+   ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;fig(ctx,rot,cx,cy);}
   document.getElementById('a').oninput=draw;draw();c.appendChild(d);}
  else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Отражение в оси</h2>';
   var row=document.createElement('div');row.className='row';
-  row.innerHTML='<label>ось: <select id="ax" style="font:inherit;padding:6px;border:1px solid #E4E0D6;border-radius:8px"><option value="x">Ox (горизонт)</option><option value="y" selected>Oy (вертикаль)</option></select></label>';
+  row.innerHTML='<label>ось: <select id="ax" style="font:inherit;padding:6px;border:1px solid #232d45;border-radius:8px"><option value="x">Ox (горизонт)</option><option value="y" selected>Oy (вертикаль)</option></select></label>';
   d.appendChild(row);
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
   var ctx=cv.getContext('2d');
   function draw(){var ax=document.getElementById('ax').value;
    ctx.clearRect(0,0,W,H);
-   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
-   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   ctx.strokeStyle='#8b98b3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#e6ecf5';ctx.lineWidth=2;fig(ctx,base,cx,cy);
    var refl=ax==='x'?base.map(function(p){return [p[0],-p[1]];}):base.map(function(p){return [-p[0],p[1]];});
-   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,refl,cx,cy);}
+   ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;fig(ctx,refl,cx,cy);}
   document.getElementById('ax').onchange=draw;draw();c.appendChild(d);}
  else if(cur===2){var d=document.createElement('div');d.innerHTML='<h2>Сдвиг (параллельный перенос)</h2>';
   var row=document.createElement('div');row.className='row';
@@ -57,9 +67,9 @@ function render(){renderTabs();var c=content;c.innerHTML='';
   function draw(){var dx=parseFloat(document.getElementById('dx').value),dy=parseFloat(document.getElementById('dy').value);
    document.getElementById('dxv').textContent=dx;document.getElementById('dyv').textContent=dy;
    ctx.clearRect(0,0,W,H);
-   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
-   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
-   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,base,cx+dx,cy+dy);}
+   ctx.strokeStyle='#8b98b3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#e6ecf5';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;fig(ctx,base,cx+dx,cy+dy);}
   document.getElementById('dx').oninput=draw;document.getElementById('dy').oninput=draw;draw();c.appendChild(d);}
  else{var d=document.createElement('div');d.innerHTML='<h2>Гомотетия (масштабирование)</h2>';
   var row=document.createElement('div');row.className='row';
@@ -69,10 +79,10 @@ function render(){renderTabs();var c=content;c.innerHTML='';
   var ctx=cv.getContext('2d');
   function draw(){var k=parseFloat(document.getElementById('k').value);document.getElementById('kv').textContent=k.toFixed(1);
    ctx.clearRect(0,0,W,H);
-   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
-   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   ctx.strokeStyle='#8b98b3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#e6ecf5';ctx.lineWidth=2;fig(ctx,base,cx,cy);
    var scaled=base.map(function(p){return [p[0]*k,p[1]*k];});
-   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,scaled,cx,cy);}
+   ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;fig(ctx,scaled,cx,cy);}
   document.getElementById('k').oninput=draw;draw();c.appendChild(d);}
 }
 render();
