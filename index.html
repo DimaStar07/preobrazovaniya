@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Геометрические преобразования</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:940px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
+input[type=range]{width:180px}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}</style></head>
+<body><header><h1>Геометрические преобразования</h1><div class="sub">Поворот, отражение, сдвиг и гомотетия: фигурка меняется на глазах.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Поворот','Отражение','Сдвиг','Гомотетия'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function fig(ctx,pts,ox,oy){ctx.beginPath();pts.forEach(function(p,i){if(i===0)ctx.moveTo(ox+p[0],oy+p[1]);else ctx.lineTo(ox+p[0],oy+p[1]);});ctx.closePath();ctx.stroke();}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ var W=520,H=400,cx=260,cy=200;
+ var base=[[0,-60],[52,30],[-52,30]];
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Поворот вокруг центра</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>угол: <input id="a" type="range" min="0" max="360" step="15" value="0"> <span id="av">0°</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var a=parseFloat(document.getElementById('a').value);document.getElementById('av').textContent=a+'°';
+   ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle='#E4E0D6';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,150,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-150,cy);ctx.lineTo(cx+150,cy);ctx.moveTo(cx,cy-150);ctx.lineTo(cx,cy+150);ctx.stroke();
+   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   var ar=a*Math.PI/180;
+   var rot=base.map(function(p){return [p[0]*Math.cos(ar)-p[1]*Math.sin(ar),p[0]*Math.sin(ar)+p[1]*Math.cos(ar)];});
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,rot,cx,cy);}
+  document.getElementById('a').oninput=draw;draw();c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Отражение в оси</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>ось: <select id="ax" style="font:inherit;padding:6px;border:1px solid #E4E0D6;border-radius:8px"><option value="x">Ox (горизонт)</option><option value="y" selected>Oy (вертикаль)</option></select></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var ax=document.getElementById('ax').value;
+   ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   var refl=ax==='x'?base.map(function(p){return [p[0],-p[1]];}):base.map(function(p){return [-p[0],p[1]];});
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,refl,cx,cy);}
+  document.getElementById('ax').onchange=draw;draw();c.appendChild(d);}
+ else if(cur===2){var d=document.createElement('div');d.innerHTML='<h2>Сдвиг (параллельный перенос)</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>dx: <input id="dx" type="range" min="-150" max="150" step="10" value="60"> <span id="dxv">60</span></label><label>dy: <input id="dy" type="range" min="-120" max="120" step="10" value="0"> <span id="dyv">0</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var dx=parseFloat(document.getElementById('dx').value),dy=parseFloat(document.getElementById('dy').value);
+   document.getElementById('dxv').textContent=dx;document.getElementById('dyv').textContent=dy;
+   ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,base,cx+dx,cy+dy);}
+  document.getElementById('dx').oninput=draw;document.getElementById('dy').oninput=draw;draw();c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>Гомотетия (масштабирование)</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>k: <input id="k" type="range" min="0.3" max="2.2" step="0.1" value="1"> <span id="kv">1.0</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var k=parseFloat(document.getElementById('k').value);document.getElementById('kv').textContent=k.toFixed(1);
+   ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle='#5b6b73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-160,cy);ctx.lineTo(cx+160,cy);ctx.moveTo(cx,cy-160);ctx.lineTo(cx,cy+160);ctx.stroke();
+   ctx.strokeStyle='#17262D';ctx.lineWidth=2;fig(ctx,base,cx,cy);
+   var scaled=base.map(function(p){return [p[0]*k,p[1]*k];});
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;fig(ctx,scaled,cx,cy);}
+  document.getElementById('k').oninput=draw;draw();c.appendChild(d);}
+}
+render();
+</script></body></html>
